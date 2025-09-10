@@ -1,0 +1,26 @@
+PileRadius_r_mm (default) = PileDiameter_d_mm / 2
+PileEncasementRadius_R_mm (default) = PileEncasementDiameter_D_mm / 2
+PileEncasementDiameter_D_mm (default) = PileDiameter_d_mm + 200 mm
+PileEmbedmentDepth_L_mm (default) = if(RetainingSurcharge_Fs_kPa = 0, PileLength_NoSurcharge_mm, PileLength_WithSurcharge_mm)
+
+e_WithSurcharge (default) = (SoilWeight_y_kN%m3 * (PileRetainingHeight_h_mm / 1000 mm) / 2 * (PileRetainingHeight_h_mm / 1000 mm) / 3 * Ka * (PileRetainingHeight_h_mm / 1000 mm) + RetainingSurcharge_Fs_kPa * Ka * (PileRetainingHeight_h_mm / 1000 mm) ^ 2 / 2) / (SoilWeight_y_kN%m3 * Ka * (PileRetainingHeight_h_mm / 1000 mm) * (PileRetainingHeight_h_mm / 1000 mm) / 2 + RetainingSurcharge_Fs_kPa * Ka * (PileRetainingHeight_h_mm / 1000 mm))
+e_NoSurcharge (default) = (PileRetainingHeight_h_mm / 1000 mm) / 3 * (SoilWeight_y_kN%m3 / SoilWeight_y_kN%m3)
+e1_WithSurcharge (default) = e_WithSurcharge + 1.5 * (PileEncasementDiameter_D_mm / 1000 mm)
+e1_NoSurcharge (default) = e_NoSurcharge + 1.5 * (PileEncasementDiameter_D_mm / 1000 mm)
+PileLength_WithSurcharge_mm (default) = PileRetainingHeight_h_mm + L_WithSurcharge * 1000 mm
+PileLength_NoSurcharge_mm (default) = PileRetainingHeight_h_mm + L_NoSurcharge * 1000 mm
+Mmax_WithSurcharge (default) = Hu_WithSurcharge * (e_WithSurcharge + 1.5 * (PileEncasementDiameter_D_mm / 1000 mm) + 0.5 * Beta_WithSurcharge)
+Mmax_NoSurcharge (default) = Hu_NoSurcharge * (e_NoSurcharge + 1.5 * (PileEncasementDiameter_D_mm / 1000 mm) + 0.5 * Beta_NoSurcharge)
+L_WithSurcharge (default) = L1_WithSurcharge + 1.5 * PileEncasementDiameter_D_mm / 1000 mm
+L_NoSurcharge (default) = L1_NoSurcharge + 1.5 * PileEncasementDiameter_D_mm / 1000 mm
+L1_WithSurcharge (default) = Beta_WithSurcharge * (1 + sqrt(2 * (1 + 2 * e1_WithSurcharge / Beta_WithSurcharge)))
+L1_NoSurcharge (default) = Beta_NoSurcharge * (1 + sqrt(2 * (1 + 2 * e1_WithSurcharge / Beta_NoSurcharge)))
+Ka (default) = cos(PileBankAngle_0_deg) * (cos(PileBankAngle_0_deg) - sqrt((cos(PileBankAngle_0_deg)) ^ 2 - (cos(SoilShareAngle_o_deg)) ^ 2)) / (cos(PileBankAngle_0_deg) + sqrt((cos(PileBankAngle_0_deg)) ^ 2 - (cos(SoilShareAngle_o_deg)) ^ 2))
+Hu_WithSurcharge (default) = 1.5 * H_WithSurcharge
+Hu_NoSurcharge (default) = 1.5 * H_NoSurcharge
+H_WithSurcharge (default) = (PileCenters_Crs_mm / 1000 mm) * Ka * (SoilWeight_y_kNPm3 * (PileRetainingHeight_h_mm / 1000 mm) ^ 2 / 2 + RetainingSurcharge_Fs_kPa * (PileRetainingHeight_h_mm / 1000 mm))
+H_NoSurcharge (default) = (PileCenters_Crs_mm / 1000 mm) * Ka * SoilWeight_y_kNPm3 * (PileRetainingHeight_h_mm / 1000 mm) ^ 2 / 2
+Beta_WithSurcharge (default) = Hu_WithSurcharge / 9 / SoilStrengthReduced_Cu_kPa / (PileEncasementDiameter_D_mm / 1000 mm)
+Beta_NoSurcharge (default) = Hu_NoSurcharge / 9 / SoilStrengthReduced_Cu_kPa / (PileEncasementDiameter_D_mm / 1000 mm)
+
+SoilStrengthReduced_Cu_kPa (default) = 0.5 * SoilStrength_Cu_kPa * (0.25 + 0.75 / 3 / PileEncasementDiameter_D_mm * (PileCenters_Crs_mm - PileEncasementDiameter_D_mm))

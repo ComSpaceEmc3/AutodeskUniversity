@@ -1,0 +1,29 @@
+UltimateShear_Vu_kN (default) = UltimateLoad_U_kPa * JoistsCentersMax / 1000 mm * (JoistsSpanMax / 1000 mm) / 2
+UltimateMoment_Mu_kNm (default) = UltimateLoad_U_kPa * JoistsCentersMax / 1000 mm * ((JoistsSpanMax / 1000 mm) ^ 2) / 8
+UltimateLoad_U_kPa (default) = if(LoadCombination_U1_kPa > LoadCombination_U2_kPa, LoadCombination_U1_kPa, if(LoadCombination_U1_kPa < LoadCombination_U2_kPa, LoadCombination_U2_kPa, LoadCombination_U2_kPa))
+TotalDeadLoad_G_kPa (default) = JoistSelfWeight_GODL_kPa + SuperImposedDeadLoad_SDL_kPa
+ServiceMoment_Ms_kNm (default) = ServiceLoad_W_kPa * JoistsCentersMax / 1000 mm * ((JoistsSpanMax / 1000 mm) ^ 2) / 8
+ServiceLoad_W_kPa (default) = TotalDeadLoad_G_kPa + 0.7 * LifeLoad_Q_kPa
+LoadCombination_U2_kPa (default) = 1.2 * TotalDeadLoad_G_kPa + 1.5 * LifeLoad_Q_kPa
+LoadCombination_U1_kPa (default) = 1.35 * TotalDeadLoad_G_kPa
+JoistSelfWeight_GODL_kPa (default) = 6 * (Height / 1 mm) / 1000 * (Width / 1 mm) / (JoistsCentersMax / 1 mm)
+
+ShearRatio_0Vn%Vn (default) = ShearNominalFactored_0Vn_kN / UltimateShear_Vu_kN
+ShearNominalStrength_Vn_kN (default) = FactorDurationStrength_k1_Tab2_4 * FactorParallelSupport_k4%k6_Tab2_7 * FactorGridSystem_k5_Cls2_9_2 * ShearStressCharacteristic_fs_MPa_Tab2_3 * ShearPlaneArea_As_mm2 / 1000
+ShearPlaneArea_As_mm2 (default) = 2 * (Height / 1 mm) * (Width / 1 mm) / 3
+ShearNominalFactored_0Vn_kN (default) = ShearNominalStrength_Vn_kN * ShearFactorStrength_0s_Cls2_
+MomentRatio_0Mn%Mu (default) = MomentNominalFactored_0Mn_kNm / UltimateMoment_Mu_kNm
+MomentNormalBending_Mn_kNm (default) = FactorDurationStrength_k1_Tab2_4 * FactorParallelSupport_k4%k6_Tab2_7 * FactorGridSystem_k5_Cls2_9_2 * FactorStability_k8__Tab2_8 * BendingStressCharacteristic_MPa_Tab2_3 * ElasticModulus_mm3 / 10 ^ 6
+MomentNominalFactored_0Mn_kNm (default) = MomentNormalBending_Mn_kNm * FactorFlexuralStrength_0f_Cls2_5
+ElasticModulus_mm3 (default) = (Width / 1 mm) * (Height / 1 mm) ^ 2 / 6
+DeflectionRatio_d0%d (default) = DeflectionMaximum_d_mm / DeflectionMaxPermitted_d0_mm
+DeflectionMomentInertia_I_mm4 (default) = (Width / 1 mm) * (Height / 1 mm) ^ 3 / 12
+DeflectionMaximum_d_mm (default) = FactorDurationDeflection_k2_Tab2_5 * 5 / 384 * ServiceLoad_W_kPa / 1000 * (JoistsCentersMax / 1 mm) * (JoistsSpanMax / 1 mm) ^ 4 / DeflectionModulusElasticity_E_MPa_Tab2_3 / DeflectionMomentInertia_I_mm4
+DeflectionMaxPermitted_d0_mm (default) = JoistsSpanMax / 360 mm * (DeflectionMaximum_d_mm / DeflectionMaximum_d_mm)
+
+CHECK_ShearRatio_0Vn%Vn (default) = if(ShearRatio_0Vn%Vn > 1, "ok", "NOT GOOD")
+CHECK_ShearNominalFactored_0Vn_kN (default) = if(ShearNominalFactored_0Vn_kN > UltimateShear_Vu_kN, "ok", "NOT GOOD")
+CHECK_RowNogsRequired (default) = rounddown((JoistsSpanMax / 1000 mm) / 2.2)
+CHECK_MomentRatio_0Mn%Mu (default) = if(MomentRatio_0Mn%Mu > 1, "ok", "NOT GOOD")
+CHECK_MomentNominalFactored_0Mn_kNm (default) = if(MomentNominalFactored_0Mn_kNm > UltimateMoment_Mu_kNm, "ok", "NOT GOOD")
+CHECK_DeflectionRatio_d0%d (default) = if(DeflectionRatio_d0%d < 1, "ok", "NOT GOOD")

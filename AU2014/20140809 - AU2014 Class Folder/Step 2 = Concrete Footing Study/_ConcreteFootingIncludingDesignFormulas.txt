@@ -1,0 +1,34 @@
+ReoBarCenters_mm (default) = (WidthFootingTotalCalc - (2 * CoverSide)) / ReoBarLayout
+
+ReoBarHookLength (default) = DepthFootingTotalCalc - CoverTop - CoverBottom
+ReoBarRegion (default) = WidthFootingTotalCalc - 2 * CoverSide
+ReoBarTweenSpacing (default) = ReoBarDiameter_mm
+
+Length = Width
+
+ConcreteStrength_vc_MPa (default) = 0.75 * 0.33 * sqrt(ConcreteStrength_fc_MPa)
+SoilStrengthStructural_qu_kPa (default) = SoilStrength_q0_kPa / 2
+LateralSoilPressure_Kp (default) = (1 + sin(LateralSoil_ShearAngle)) / (1 - sin(LateralSoil_ShearAngle))
+SoilLoadStructural_q_kPa (default) = PointLoad_pmax_kN / (WidthFootingTotalCalc / 1000 mm) / (LengthFootingTotalCalc / 1000 mm)
+Assumed_T_kN (default) = DesignMoment_M_kNm%m / Assumed_jd_mm * 1000 mm
+Assumed_a_mm (default) = (Assumed_T_kN / 0.85 / ConcreteStrength_fc_MPa / (WidthFootingTotalCalc / 1 mm) * 1000) * 1 mm
+Assumed_jd_mm (default) = ConcreteCompressionDepth_d_mm * 0.9
+New_jd_mm (default) = ConcreteCompressionDepth_d_mm - Assumed_a_mm / 2
+ColumnShearLength_p0_mm (default) = 2 mm * (ColumnSideA_mm + ColumnSideB_mm)
+ConcreteCompressionDepth_d_mm (default) = DepthFootingTotalCalc - CoverBottom - (1.5 * ReoBarDiameter_mm)
+DesignMoment_M_kNm%m (default) = SoilLoadStructural_q_kPa * (WidthFootingTotalCalc / 1000 mm / 2) * (LengthFootingTotalCalc / 1000 mm / 2) / 2
+CalcLength_Lf_mm (default) = (sqrt(PointLoad_pmax_kN / SoilStrengthStructural_qu_kPa)) * 1000
+CalcDepth_Df_mm (default) = PunchingDepthRequired_d_mm + CoverTop + CoverBottom
+PunchingDepthRequired_d_mm (default) = ((sqrt((ConcreteStrength_vc_MPa * ColumnShearLength_p0_mm / 1 mm) ^ 2 + (PointLoad_pmax_kN * 1000 * 4 * 4 * ConcreteStrength_vc_MPa)) - (ConcreteStrength_vc_MPa * ColumnShearLength_p0_mm / 1 mm)) / 2 / 4 / ConcreteStrength_vc_MPa) * 1 mm
+ReoBarMaximum_As_mm2%m (default) = 0.75 * 0.85 ^ 2 * ConcreteStrength_fc_MPa * 600 / ReoBarStrength_fy_MPa / (ReoBarStrength_fy_MPa + 600) * 250000
+ReoBarMinimum_As_mm2%m (default) = sqrt(ConcreteStrength_fc_MPa) / 4 / ReoBarStrength_fy_MPa * (ConcreteCompressionDepth_d_mm / 1 mm) * 1000
+ReoBarProvided_As_mm2%m (default) = 1000 / (ReoBarCenters_mm / 1 mm) * (ReoBarDiameter_mm / 1 mm) ^ 2 * pi() / 4
+ReoBarRequired_As_mm2%m (default) = DesignMoment_M_kNm%m * 10 ^ 6 / 0.85 / ReoBarStrength_fy_MPa / (New_jd_mm / 1 mm)
+
+CHECK_As_Maximum (default) = if(ReoBarProvided_As_mm2%m < ReoBarMaximum_As_mm2%m, "ok", "NOT GOOD")
+CHECK_As_Minimum (default) = if(ReoBarProvided_As_mm2%m > ReoBarMinimum_As_mm2%m, "ok", "NOT GOOD")
+CHECK_As_Required (default) = if(ReoBarProvided_As_mm2%m > ReoBarRequired_As_mm2%m, "ok", "NOT GOOD")
+
+WidthFootingTotalCalc (default) = (roundup(CalcLength_Lf_mm / 100)) * 100 mm
+LengthFootingTotalCalc (default) = WidthFootingTotalCalc
+DepthFootingTotalCalc (default) = (roundup(CalcDepth_Df_mm / 100 mm)) * 100 mm
